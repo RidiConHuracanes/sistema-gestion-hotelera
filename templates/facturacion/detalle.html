@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Factura {{ factura.numero_factura }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-end mb-3 d-print-none">
+  <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+  {% if factura.estado == "EMITIDA" and puede_cobrar %}
+  <form method="post" action="{% url 'facturacion:pago' factura.pk %}">{% csrf_token %}<button class="btn btn-success"><i class="bi bi-cash"></i> Registrar pago</button></form>
+  {% endif %}
+  {% if factura.vigente and puede_anular %}
+  <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#anular"><i class="bi bi-x-octagon"></i> Anular</button>
+  {% endif %}
+</div>
+<div class="card mx-auto" style="max-width: 820px"><div class="card-body p-4 p-md-5">
+  {% if factura.estado == "ANULADA" %}
+  <div class="alert alert-danger"><strong>FACTURA ANULADA</strong> por {{ factura.anulada_por }} el {{ factura.fecha_anulacion|date:"d/m/Y H:i" }}. Motivo: {{ factura.motivo_anulacion }}</div>
+  {% endif %}
+  <div class="d-flex justify-content-between">
+    <div><h1 class="h4 mb-0">{{ HOTEL_NOMBRE }}</h1><div class="text-muted small">Sistema de Gestión Hotelera</div></div>
+    <div class="text-end"><div class="h5 mb-0">Factura {{ factura.numero_factura }}</div>
+      <div class="small text-muted">{{ factura.fecha_emision|date:"d/m/Y H:i" }}</div>
+      <span class="badge bg-{{ factura.estado|color_estado }}">{{ factura.get_estado_display }}</span></div>
+  </div>
+  <hr>
+  <div class="row small mb-3">
+    <div class="col-sm-6"><strong>Cliente:</strong> {{ factura.nombre_cliente }}<br><strong>NIT:</strong> {{ factura.nit_cliente }}</div>
+    <div class="col-sm-6 text-sm-end">{% with r=factura.estancia.reserva %}<strong>Reserva:</strong> {{ r.codigo }} · Hab. {{ r.habitacion.numero }}<br>
+      <strong>Estancia:</strong> {{ factura.estancia.checkin_real|date:"d/m/Y" }} – {{ factura.estancia.checkout_real|date:"d/m/Y" }}{% endwith %}</div>
+  </div>
+  <table class="table">
+    <thead><tr><th>Concepto</th><th class="text-end">Cant.</th><th class="text-end">P. unitario</th><th class="text-end">Subtotal</th></tr></thead>
+    <tbody>{% for d in factura.detalles.all %}
+      <tr><td>{{ d.concepto }}</td><td class="text-end">{{ d.cantidad }}</td><td class="text-end">{{ d.precio_unitario|moneda }}</td><td class="text-end">{{ d.subtotal|moneda }}</td></tr>
+    {% endfor %}</tbody>
+    <tfoot>
+      <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">{{ factura.subtotal|moneda }}</td></tr>
+      <tr><td colspan="3" class="text-end">IVA</td><td class="text-end">{{ factura.impuesto|moneda }}</td></tr>
+      <tr class="fw-bold fs-5"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ factura.total|moneda }}</td></tr>
+    </tfoot>
+  </table>
+  <p class="small text-muted mb-0">Método de pago: {{ factura.get_metodo_pago_display }} · Emitida por {{ factura.usuario }}</p>
+</div></div>
+
+<div class="modal fade" id="anular" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'facturacion:anular' factura.pk %}">{% csrf_token %}
+  <div class="modal-header"><h5 class="modal-title">Anular factura {{ factura.numero_factura }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <p class="small">La factura no se elimina: queda con estado <em>Anulada</em>, se registra su usuario y deja de sumar en los reportes.</p>
+    {% include "_campos.html" with form=anular_form col="col-12" %}
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button><button class="btn btn-danger">Anular factura</button></div>
+</form></div></div>
+{% endblock %}

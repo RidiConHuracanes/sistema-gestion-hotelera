@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Reportes gerenciales</h1>
+<div class="row g-3">
+  <div class="col-md-6"><a class="card text-decoration-none h-100" href="{% url 'reportes:ocupacion' %}"><div class="card-body">
+    <i class="bi bi-pie-chart fs-2" style="color: var(--sgh)"></i><h2 class="h5 mt-2 text-body">Ocupación</h2>
+    <p class="text-muted mb-0">Porcentaje de noches ocupadas frente a las disponibles, por día y por tipo de habitación.</p></div></a></div>
+  <div class="col-md-6"><a class="card text-decoration-none h-100" href="{% url 'reportes:ingresos' %}"><div class="card-body">
+    <i class="bi bi-cash-stack fs-2" style="color: var(--sgh)"></i><h2 class="h5 mt-2 text-body">Ingresos</h2>
+    <p class="text-muted mb-0">Suma de facturas pagadas del período (excluye anuladas), por método de pago y por día.</p></div></a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Check-out{% endblock %}
+{% block content %}
+{% with r=estancia.reserva %}
+<div class="card mx-auto" style="max-width: 640px"><div class="card-body p-4">
+  <h1 class="h4">{% if finalizado %}Resumen de la estancia{% else %}Check-out · Hab. {{ r.habitacion.numero }}{% endif %}</h1>
+  <p class="text-muted">{{ r.huesped.nombre_completo }} · Reserva <a href="{% url 'reservas:detalle' r.pk %}">{{ r.codigo }}</a><br>
+  Check-in {{ estancia.checkin_real|date:"d/m/Y H:i" }}{% if estancia.checkout_real %} · Check-out {{ estancia.checkout_real|date:"d/m/Y H:i" }}{% endif %}</p>
+  <table class="table">
+    <tr><td>Noches</td><td class="text-end">{{ resumen.noches }}</td></tr>
+    <tr><td>Tarifa por noche</td><td class="text-end">{{ resumen.tarifa_noche|moneda }}</td></tr>
+    <tr><td>Subtotal</td><td class="text-end">{{ resumen.subtotal|moneda }}</td></tr>
+    <tr><td>Impuesto (IVA)</td><td class="text-end">{{ resumen.impuesto|moneda }}</td></tr>
+    <tr class="fw-bold fs-5"><td>Total</td><td class="text-end">{{ resumen.total|moneda }}</td></tr>
+  </table>
+  {% if finalizado %}
+    <div class="alert alert-success mb-0"><i class="bi bi-check-circle"></i> Estancia finalizada. La habitación pasó a <strong>Limpieza</strong> y la cuenta quedó disponible en caja para facturar.</div>
+  {% else %}
+    <p class="small text-muted">Cargos adicionales (consumos, servicios) se agregan en caja al emitir la factura.</p>
+    <form method="post">{% csrf_token %}
+      <button class="btn btn-primary"><i class="bi bi-box-arrow-right"></i> Confirmar check-out</button>
+      <a href="{% url 'reservas:estancias' %}" class="btn btn-outline-secondary">Volver</a>
+    </form>
+  {% endif %}
+</div></div>
+{% endwith %}
+{% endblock %}

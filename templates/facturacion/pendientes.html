@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Caja: por facturar{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Cuentas pendientes de facturar</h1>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Reserva</th><th>Huésped</th><th>Hab.</th><th>Check-out</th><th>Noches</th><th class="text-end">Total hospedaje</th><th></th></tr></thead>
+  <tbody>{% for e, resumen in filas %}
+  <tr><td>{{ e.reserva.codigo }}</td><td>{{ e.reserva.huesped.nombre_completo }}</td><td>{{ e.reserva.habitacion.numero }}</td>
+  <td>{{ e.checkout_real|date:"d/m/Y H:i" }}</td><td>{{ resumen.noches }}</td><td class="text-end">{{ resumen.total|moneda }}</td>
+  <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'facturacion:emitir' e.pk %}"><i class="bi bi-receipt"></i> Emitir factura</a></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No hay cuentas pendientes.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

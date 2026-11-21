@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Emitir factura{% endblock %}
+{% block content %}
+{% with r=estancia.reserva %}
+<div class="card mx-auto" style="max-width: 900px"><div class="card-body p-4">
+  <h1 class="h4">Emitir factura</h1>
+  <p class="text-muted">{{ r.huesped.nombre_completo }} · Reserva {{ r.codigo }} · Hab. {{ r.habitacion.numero }} · {{ resumen.noches }} noche(s) × {{ resumen.tarifa_noche|moneda }}</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "_campos.html" %}
+    <h2 class="h6 mt-4">Cargos adicionales <small class="text-muted">(opcional: consumos, lavandería, etc.)</small></h2>
+    {{ cargos.management_form }}
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Concepto</th><th style="width:110px">Cantidad</th><th style="width:160px">Precio unitario</th></tr></thead>
+      <tbody>{% for f in cargos %}
+        <tr><td>{{ f.concepto|bs }}</td><td>{{ f.cantidad|bs }}</td><td>{{ f.precio_unitario|bs }}{% for e in f.precio_unitario.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+      <div class="text-muted small">Hospedaje: subtotal {{ resumen.subtotal|moneda }} + IVA {{ resumen.impuesto|moneda }} = <strong>{{ resumen.total|moneda }}</strong> (los cargos adicionales se suman al emitir)</div>
+      <button class="btn btn-primary"><i class="bi bi-receipt"></i> Emitir factura</button>
+    </div>
+  </form>
+</div></div>
+{% endwith %}
+{% endblock %}

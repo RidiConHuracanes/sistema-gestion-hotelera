@@ -1,0 +1,22 @@
+:root { --sgh: #1f3a5f; --sgh-claro: #e8eef6; }
+body { background: #f5f7fa; }
+.bg-sgh { background: var(--sgh); }
+.sidebar { width: 240px; min-height: calc(100vh - 56px); background: #fff; border-right: 1px solid #e3e7ec; }
+.sidebar .nav-link { color: #334; border-left: 3px solid transparent; padding: .55rem 1.1rem; }
+.sidebar .nav-link:hover { background: var(--sgh-claro); }
+.sidebar .nav-link.active { background: var(--sgh-claro); border-left-color: var(--sgh); color: var(--sgh); font-weight: 600; }
+.contenido { min-width: 0; }
+.card { border: 1px solid #e3e7ec; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.kpi .valor { font-size: 1.9rem; font-weight: 700; color: var(--sgh); }
+.kpi .etiqueta { color: #6b7785; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+.habitacion { width: 132px; }
+.habitacion .numero { font-size: 1.4rem; font-weight: 700; }
+.login-wrap { min-height: 100vh; background: linear-gradient(135deg, var(--sgh), #335c8f); }
+.table thead th { font-size: .8rem; text-transform: uppercase; color: #6b7785; letter-spacing: .02em; }
+.barra { height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+.barra > div { height: 100%; background: var(--sgh); }
+@media print {
+  body { background: #fff; }
+  .contenido { padding: 0 !important; }
+  .card { border: none; box-shadow: none; }
+}

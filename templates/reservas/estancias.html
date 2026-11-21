@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Estancias{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Check-in y check-out</h1>
+<div class="row g-3">
+  <div class="col-xl-6"><div class="card"><div class="card-header bg-white fw-semibold">Llegadas pendientes de check-in</div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Reserva</th><th>Huésped</th><th>Hab.</th><th>Entrada</th><th></th></tr></thead>
+    <tbody>{% for r in llegadas %}
+      <tr><td><a href="{% url 'reservas:detalle' r.pk %}">{{ r.codigo }}</a></td><td>{{ r.huesped.nombre_completo }}</td>
+      <td>{{ r.habitacion.numero }} <span class="badge bg-{{ r.habitacion.estado|color_estado }}">{{ r.habitacion.get_estado_display }}</span></td>
+      <td>{{ r.fecha_entrada|date:"d/m" }}</td>
+      <td class="text-end"><form method="post" action="{% url 'reservas:checkin' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Check-in</button></form></td></tr>
+    {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Sin llegadas pendientes.</td></tr>{% endfor %}</tbody>
+    </table></div></div></div>
+  <div class="col-xl-6"><div class="card"><div class="card-header bg-white fw-semibold">Estancias en curso</div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Huésped</th><th>Hab.</th><th>Check-in</th><th>Salida prevista</th><th></th></tr></thead>
+    <tbody>{% for e in en_curso %}
+      <tr class="{% if e.reserva.fecha_salida <= hoy %}table-warning{% endif %}"><td>{{ e.reserva.huesped.nombre_completo }}</td><td>{{ e.reserva.habitacion.numero }}</td>
+      <td>{{ e.checkin_real|date:"d/m H:i" }}</td><td>{{ e.reserva.fecha_salida|date:"d/m/Y" }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'reservas:checkout' e.pk %}">Check-out</a></td></tr>
+    {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">No hay huéspedes alojados.</td></tr>{% endfor %}</tbody>
+    </table></div></div></div>
+</div>
+{% endblock %}

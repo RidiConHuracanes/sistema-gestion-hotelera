@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Panel{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-0">Hola, {{ user.nombre_completo|default:user.username }}</h1>
+  <div class="text-muted">{{ user.rol }} · {{ hoy|date:"l j \d\e F \d\e Y" }}</div>
+</div>
+
+{% if estados_habitacion %}
+<div class="row g-3 mb-4">
+  {% for etiqueta, clave, n in estados_habitacion %}
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body">
+    <div class="etiqueta"><span class="badge bg-{{ clave|color_estado }} me-1">&nbsp;</span>{{ etiqueta }}</div>
+    <div class="valor">{{ n }}</div>
+  </div></div></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-3">
+{% if llegadas_hoy is not None %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-semibold"><i class="bi bi-box-arrow-in-right me-1"></i>Llegadas de hoy</div>
+    <ul class="list-group list-group-flush">
+    {% for r in llegadas_hoy %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span><a href="{% url 'reservas:detalle' r.pk %}">{{ r.codigo }}</a> · {{ r.huesped.nombre_completo }} · Hab. {{ r.habitacion.numero }}</span>
+        <form method="post" action="{% url 'reservas:checkin' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-success text-nowrap">Check-in</button></form>
+      </li>
+    {% empty %}<li class="list-group-item text-muted">Sin llegadas pendientes.</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header bg-white fw-semibold"><i class="bi bi-box-arrow-right me-1"></i>Salidas previstas</div>
+    <ul class="list-group list-group-flush">
+    {% for e in salidas_hoy %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ e.reserva.huesped.nombre_completo }} · Hab. {{ e.reserva.habitacion.numero }}</span>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'reservas:checkout' e.pk %}">Check-out</a>
+      </li>
+    {% empty %}<li class="list-group-item text-muted">Sin salidas pendientes.</li>{% endfor %}
+    </ul></div></div>
+{% endif %}
+{% if por_facturar is not None %}
+  <div class="col-md-6 col-lg-4"><div class="card kpi"><div class="card-body">
+    <div class="etiqueta">Cuentas por facturar</div><div class="valor">{{ por_facturar }}</div>
+    <a href="{% url 'facturacion:pendientes' %}" class="btn btn-sm btn-primary mt-2">Ir a caja</a>
+  </div></div></div>
+{% endif %}
+{% if facturas_hoy is not None %}
+  <div class="col-md-6 col-lg-4"><div class="card kpi"><div class="card-body">
+    <div class="etiqueta">Facturas vigentes emitidas hoy</div><div class="valor">{{ facturas_hoy.count }}</div>
+    <a href="{% url 'facturacion:lista' %}" class="btn btn-sm btn-outline-primary mt-2">Ver facturas</a>
+  </div></div></div>
+{% endif %}
+</div>
+{% endblock %}

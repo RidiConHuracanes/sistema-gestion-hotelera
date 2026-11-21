@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Facturas{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Facturas</h1>
+<form class="row g-2 align-items-end mb-3" method="get">
+  {% for campo in form %}<div class="col-6 col-md-3"><label class="form-label small">{{ campo.label }}</label>{{ campo|bs }}</div>{% endfor %}
+  <div class="col-12"><button class="btn btn-outline-secondary"><i class="bi bi-search"></i> Buscar</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Método</th><th>Estado</th><th class="text-end">Total</th></tr></thead>
+  <tbody>{% for f in page_obj %}
+  <tr class="{% if f.estado == 'ANULADA' %}text-decoration-line-through text-muted{% endif %}">
+    <td><a href="{% url 'facturacion:detalle' f.pk %}" class="fw-semibold">{{ f.numero_factura }}</a></td>
+    <td>{{ f.fecha_emision|date:"d/m/Y H:i" }}</td><td>{{ f.nombre_cliente }}</td><td>{{ f.get_metodo_pago_display }}</td>
+    <td><span class="badge bg-{{ f.estado|color_estado }}">{{ f.get_estado_display }}</span></td><td class="text-end">{{ f.total|moneda }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No se encontraron facturas.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "_paginacion.html" %}
+{% endblock %}

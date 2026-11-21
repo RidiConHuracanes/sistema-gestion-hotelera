@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Huéspedes{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Huéspedes</h1>
+  <a href="{% url 'huespedes:nuevo' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Registrar huésped</a>
+</div>
+<form class="mb-3" method="get"><div class="input-group" style="max-width:480px">
+  <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Buscar por nombre o documento"><button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+</div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th></th></tr></thead>
+  <tbody>{% for h in object_list %}
+  <tr><td><a href="{% url 'huespedes:detalle' h.pk %}" class="fw-semibold">{{ h.apellidos }}, {{ h.nombres }}</a></td>
+  <td>{{ h.documento_identificacion }}</td><td>{{ h.telefono }}</td><td>{{ h.email }}</td>
+  <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'huespedes:editar' h.pk %}">Editar</a>
+  <a class="btn btn-sm btn-primary" href="{% url 'reservas:disponibilidad' %}?huesped={{ h.pk }}">Reservar</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted text-center py-4">No se encontraron huéspedes.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "_paginacion.html" %}
+{% endblock %}

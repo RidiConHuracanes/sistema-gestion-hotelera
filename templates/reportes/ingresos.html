@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Reporte de ingresos{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Reporte de ingresos</h1>
+{% include "reportes/_rango.html" %}
+{% if rep %}
+<p class="d-none d-print-block">{{ HOTEL_NOMBRE }} · Período {{ rep.desde|date:"d/m/Y" }} – {{ rep.hasta|date:"d/m/Y" }}</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Ingresos (total)</div><div class="valor fs-3">{{ rep.total|moneda }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Facturas pagadas</div><div class="valor">{{ rep.facturas|length }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Pendientes de cobro</div><div class="valor">{{ rep.pendientes_cobro }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Anuladas (excluidas)</div><div class="valor">{{ rep.anuladas }}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-header bg-white fw-semibold">Por método de pago</div>
+    <table class="table mb-0"><tbody>{% for m, n, t in rep.por_metodo %}<tr><td>{{ m }}</td><td>{{ n }}</td><td class="text-end">{{ t|moneda }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr class="small text-muted"><td colspan="2">Subtotal / IVA</td><td class="text-end">{{ rep.subtotal|moneda }} / {{ rep.impuesto|moneda }}</td></tr></tfoot></table></div></div>
+  <div class="col-lg-8"><div class="card"><div class="card-header bg-white fw-semibold">Facturas del período</div>
+    <div class="table-responsive" style="max-height: 480px"><table class="table table-sm mb-0">
+    <thead><tr><th>Factura</th><th>Fecha</th><th>Cliente</th><th>Método</th><th class="text-end">Total</th></tr></thead><tbody>
+    {% for f in rep.facturas %}<tr><td><a href="{% url 'facturacion:detalle' f.pk %}">{{ f.numero_factura }}</a></td><td>{{ f.fecha_emision|date:"d/m/Y" }}</td>
+      <td>{{ f.nombre_cliente }}</td><td>{{ f.get_metodo_pago_display }}</td><td class="text-end">{{ f.total|moneda }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Sin facturas pagadas en el período.</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div>
+{% endif %}
+{% endblock %}

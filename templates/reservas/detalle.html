@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Reserva {{ reserva.codigo }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Reserva {{ reserva.codigo }} <span class="badge bg-{{ reserva.estado|color_estado }} fs-6 align-middle">{{ reserva.get_estado_display }}</span></h1>
+  {% if puede_gestionar %}
+  <div class="d-flex gap-2">
+    {% if reserva.estado == "PENDIENTE" %}
+    <form method="post" action="{% url 'reservas:confirmar' reserva.pk %}">{% csrf_token %}<button class="btn btn-primary">Confirmar</button></form>
+    {% endif %}
+    {% if reserva.admite_checkin %}
+    <form method="post" action="{% url 'reservas:checkin' reserva.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-success"><i class="bi bi-box-arrow-in-right"></i> Check-in</button></form>
+    {% endif %}
+    {% if reserva.es_modificable %}
+    <a class="btn btn-outline-primary" href="{% url 'reservas:editar' reserva.pk %}">Modificar</a>
+    <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelar">Cancelar reserva</button>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h6 text-muted">Huésped</h2>
+    <p class="fs-5 mb-1">{{ reserva.huesped.nombre_completo }}</p>
+    <p class="text-muted mb-0">{{ reserva.huesped.documento_identificacion }} · {{ reserva.huesped.telefono }} · {{ reserva.huesped.email }}</p>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h6 text-muted">Alojamiento</h2>
+    <dl class="row mb-0">
+      <dt class="col-5">Habitación</dt><dd class="col-7">{{ reserva.habitacion.numero }} · {{ reserva.habitacion.tipo.nombre }}</dd>
+      <dt class="col-5">Fechas</dt><dd class="col-7">{{ reserva.fecha_entrada|date:"d/m/Y" }} → {{ reserva.fecha_salida|date:"d/m/Y" }} ({{ reserva.calcular_noches }} noches)</dd>
+      <dt class="col-5">Personas</dt><dd class="col-7">{{ reserva.num_personas }}</dd>
+      <dt class="col-5">Tarifa pactada</dt><dd class="col-7">{{ reserva.tarifa_noche|moneda }} / noche</dd>
+      <dt class="col-5">Total estimado</dt><dd class="col-7 fw-bold">{{ reserva.total_estimado|moneda }} <small class="text-muted fw-normal">(sin impuesto)</small></dd>
+    </dl>
+  </div></div></div>
+  {% if estancia %}
+  <div class="col-12"><div class="card"><div class="card-body">
+    <h2 class="h6 text-muted">Estancia</h2>
+    Check-in: <strong>{{ estancia.checkin_real|date:"d/m/Y H:i" }}</strong>
+    {% if estancia.checkout_real %} · Check-out: <strong>{{ estancia.checkout_real|date:"d/m/Y H:i" }}</strong>{% endif %}
+    · <span class="badge bg-{{ estancia.estado|color_estado }}">{{ estancia.get_estado_display }}</span>
+    {% if estancia.estado == "EN_CURSO" and puede_gestionar %}<a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'reservas:checkout' estancia.pk %}">Check-out</a>{% endif %}
+  </div></div></div>
+  {% endif %}
+  {% if reserva.observaciones %}
+  <div class="col-12"><div class="card"><div class="card-body"><h2 class="h6 text-muted">Observaciones</h2><p class="mb-0" style="white-space: pre-line">{{ reserva.observaciones }}</p></div></div></div>
+  {% endif %}
+</div>
+<p class="small text-muted mt-3">Registrada por {{ reserva.usuario }} el {{ reserva.fecha_creacion|date:"d/m/Y H:i" }}{% if reserva.cancelada_por %} · Cancelada por {{ reserva.cancelada_por }} el {{ reserva.fecha_cancelacion|date:"d/m/Y H:i" }}{% endif %}</p>
+
+<div class="modal fade" id="cancelar" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'reservas:cancelar' reserva.pk %}">{% csrf_token %}
+  <div class="modal-header"><h5 class="modal-title">Cancelar reserva {{ reserva.codigo }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><p>La habitación quedará libre para esas fechas. El registro se conserva con estado <em>Cancelada</em>.</p>
+    <label class="form-label">Motivo</label><textarea name="motivo" class="form-control" rows="2" required></textarea></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button><button class="btn btn-danger">Cancelar reserva</button></div>
+</form></div></div>
+{% endblock %}

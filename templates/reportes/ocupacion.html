@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Reporte de ocupación{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Reporte de ocupación</h1>
+{% include "reportes/_rango.html" %}
+{% if rep %}
+<p class="d-none d-print-block">{{ HOTEL_NOMBRE }} · Período {{ rep.desde|date:"d/m/Y" }} – {{ rep.hasta|date:"d/m/Y" }}</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Ocupación</div><div class="valor">{{ rep.porcentaje }} %</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Noches ocupadas</div><div class="valor">{{ rep.noches_ocupadas }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Noches disponibles</div><div class="valor">{{ rep.noches_disponibles }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Habitaciones activas</div><div class="valor">{{ rep.habitaciones }}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card"><div class="card-header bg-white fw-semibold">Por tipo de habitación</div>
+    <table class="table mb-0"><thead><tr><th>Tipo</th><th>Hab.</th><th>Noches</th><th>%</th></tr></thead><tbody>
+    {% for tipo, n, noches, p in rep.por_tipo %}<tr><td>{{ tipo }}</td><td>{{ n }}</td><td>{{ noches }}</td><td>{{ p }} %</td></tr>{% endfor %}
+    </tbody></table></div></div>
+  <div class="col-lg-7"><div class="card"><div class="card-header bg-white fw-semibold">Detalle diario</div>
+    <div class="table-responsive" style="max-height: 480px"><table class="table table-sm mb-0"><thead><tr><th>Fecha</th><th>Ocupadas</th><th style="width:45%">%</th></tr></thead><tbody>
+    {% for d, n, p in rep.por_dia %}<tr><td>{{ d|date:"D d/m" }}</td><td>{{ n }} / {{ rep.habitaciones }}</td>
+      <td><div class="d-flex align-items-center gap-2"><div class="barra flex-grow-1"><div style="width: {{ p|stringformat:'s' }}%"></div></div><span class="small">{{ p }}%</span></div></td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div>
+{% endif %}
+{% endblock %}

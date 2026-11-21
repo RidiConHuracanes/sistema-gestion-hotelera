@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Tipos y tarifas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Tipos de habitación y tarifas</h1>
+  <a href="{% url 'habitaciones:tipo_nuevo' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo tipo</a>
+</div>
+<div class="alert alert-info small"><i class="bi bi-info-circle"></i> Cambiar una tarifa solo afecta reservas nuevas; las ya registradas conservan la tarifa pactada.</div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Tipo</th><th>Capacidad</th><th class="text-end">Tarifa / noche</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for t in object_list %}
+  <tr><td class="fw-semibold">{{ t.nombre }}</td><td>{{ t.capacidad }} pers.</td><td class="text-end">{{ t.tarifa_noche|moneda }}</td>
+  <td class="small text-muted">{{ t.descripcion }}</td>
+  <td>{% if t.activo %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}</td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'habitaciones:tipo_editar' t.pk %}">Editar</a></td></tr>
+  {% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

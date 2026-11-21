@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Tablero de habitaciones{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Tablero de habitaciones</h1>
+<div class="mb-3 small">
+  <span class="badge bg-success">Disponible</span> <span class="badge bg-danger">Ocupada</span>
+  <span class="badge bg-warning text-dark">Limpieza</span> <span class="badge bg-secondary">Mantenimiento</span>
+</div>
+{% for piso, habitaciones in pisos %}
+<h2 class="h6 text-muted mt-4">Piso {{ piso }}</h2>
+<div class="d-flex flex-wrap gap-3">
+  {% for h in habitaciones %}
+  <div class="card habitacion border-{{ h.estado|color_estado }} border-2">
+    <div class="card-body p-2 text-center">
+      <div class="numero">{{ h.numero }}</div>
+      <div class="small text-muted">{{ h.tipo.nombre }}</div>
+      <span class="badge bg-{{ h.estado|color_estado }} my-1">{{ h.get_estado_display }}</span>
+      {% if h.estado == "LIMPIEZA" %}
+      <form method="post" action="{% url 'habitaciones:cambiar_estado' h.pk %}">{% csrf_token %}
+        <input type="hidden" name="estado" value="DISPONIBLE"><button class="btn btn-sm btn-outline-success w-100">Marcar lista</button></form>
+      {% endif %}
+      {% if puede_mantenimiento %}
+        {% if h.estado == "MANTENIMIENTO" %}
+        <form method="post" action="{% url 'habitaciones:cambiar_estado' h.pk %}">{% csrf_token %}
+          <input type="hidden" name="estado" value="DISPONIBLE"><button class="btn btn-sm btn-outline-success w-100">Habilitar</button></form>
+        {% elif h.estado == "DISPONIBLE" or h.estado == "LIMPIEZA" %}
+        <form method="post" action="{% url 'habitaciones:cambiar_estado' h.pk %}" class="mt-1">{% csrf_token %}
+          <input type="hidden" name="estado" value="MANTENIMIENTO"><button class="btn btn-sm btn-outline-secondary w-100">Mantenimiento</button></form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% empty %}<p class="text-muted">No hay habitaciones registradas.</p>
+{% endfor %}
+{% endblock %}
