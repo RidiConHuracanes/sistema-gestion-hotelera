@@ -15,6 +15,7 @@ class Secuencia(models.Model):
 
     class Meta:
         db_table = "secuencia"
+        db_table_comment = "Contadores para numerar facturas sin repetir ni saltar (HU-08)"
 
     @classmethod
     def siguiente(cls, nombre: str) -> int:
@@ -59,6 +60,7 @@ class Factura(models.Model):
 
     class Meta:
         db_table = "factura"
+        db_table_comment = "Comprobantes de pago con NIT, subtotal, IVA del 12 por ciento, total y anulación (HU-08, HU-09)"
         ordering = ["-fecha_emision"]
         indexes = [models.Index(fields=["fecha_emision", "estado"], name="idx_factura_fecha_estado")]
 
@@ -87,6 +89,7 @@ class DetalleFactura(models.Model):
 
     class Meta:
         db_table = "detalle_factura"
+        db_table_comment = "Líneas de cada factura: hospedaje y cargos adicionales (HU-08)"
         verbose_name = "detalle de factura"
         verbose_name_plural = "detalles de factura"
 

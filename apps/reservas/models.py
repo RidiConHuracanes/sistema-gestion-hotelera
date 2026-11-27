@@ -57,6 +57,7 @@ class Reserva(models.Model):
 
     class Meta:
         db_table = "reserva"
+        db_table_comment = "Reservas de habitación: huésped, fechas, personas y tarifa congelada (HU-04, HU-05)"
         ordering = ["-fecha_entrada", "-id"]
         indexes = [models.Index(fields=["habitacion", "fecha_entrada", "fecha_salida"], name="idx_reserva_rango")]
         constraints = [
@@ -111,6 +112,7 @@ class Estancia(models.Model):
 
     class Meta:
         db_table = "estancia"
+        db_table_comment = "Ocupación real: fecha y hora de check-in y check-out (HU-06, HU-07)"
         ordering = ["-checkin_real"]
 
     def __str__(self) -> str:

@@ -17,6 +17,7 @@ class Huesped(models.Model):
 
     class Meta:
         db_table = "huesped"
+        db_table_comment = "Clientes registrados con su documento de identificación y contacto (HU-02)"
         verbose_name = "huésped"
         verbose_name_plural = "huéspedes"
         ordering = ["apellidos", "nombres"]

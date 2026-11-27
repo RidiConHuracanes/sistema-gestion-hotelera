@@ -23,6 +23,7 @@ class Rol(models.Model):
 
     class Meta:
         db_table = "rol"
+        db_table_comment = "Perfiles de acceso del personal: Recepcionista, Caja y Administrador (HU-12)"
         verbose_name = "rol"
         verbose_name_plural = "roles"
         ordering = ["nombre"]
@@ -85,6 +86,7 @@ class Usuario(AbstractUser):
 
     class Meta:
         db_table = "usuario"
+        db_table_comment = "Personal del hotel que usa el sistema; contraseña cifrada y un rol (HU-01, HU-12)"
         verbose_name = "usuario"
         verbose_name_plural = "usuarios"
         ordering = ["username"]

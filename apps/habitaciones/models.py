@@ -18,6 +18,7 @@ class TipoHabitacion(models.Model):
 
     class Meta:
         db_table = "tipo_habitacion"
+        db_table_comment = "Categorías de habitación con tarifa por noche y capacidad (HU-10)"
         verbose_name = "tipo de habitación"
         verbose_name_plural = "tipos de habitación"
         ordering = ["tarifa_noche", "nombre"]
@@ -67,6 +68,7 @@ class Habitacion(models.Model):
 
     class Meta:
         db_table = "habitacion"
+        db_table_comment = "Habitaciones físicas del hotel con número, piso y estado operativo (HU-10)"
         verbose_name = "habitación"
         verbose_name_plural = "habitaciones"
         ordering = ["piso", "numero"]
