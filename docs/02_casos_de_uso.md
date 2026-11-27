@@ -198,7 +198,7 @@ flowchart LR
 | Campo | Descripción |
 |---|---|
 | Actor | Personal de caja |
-| HU / Requisitos | HU-08 · RF-30 a RF-35 · RN-06 |
+| HU / Requisitos | HU-08 · RF-30 a RF-35, RF-45 · RN-06, RN-10 |
 | Precondición | Estancia *Finalizada* sin factura vigente. |
 | Postcondición | Factura *Pagada* (o *Emitida*) con número correlativo. |
 
@@ -211,6 +211,8 @@ flowchart LR
 
 **Flujos alternos**
 - 2a. Pago no recibido aún → desmarcar «Pago recibido»: factura *Emitida*; luego «Registrar pago».
+- 2b. Pago con tarjeta → caja copia los datos del voucher del POS (procesador, marca, tipo, últimos 4 dígitos, autorización, referencia, terminal, monto y fecha). Si el monto no coincide con el total, el sistema rechaza la emisión y no consume número de factura.
+- 2c. Se escribe el número completo de la tarjeta → «escriba solo los últimos 4 dígitos» (RN-10).
 - 4a. Ya existe factura vigente → «Esta estancia ya tiene una factura vigente».
 
 ---

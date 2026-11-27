@@ -1,11 +1,12 @@
 # 01 · Especificación de Requisitos de Software (ERS)
 
-**Sistema de Gestión Hotelera (SGH)** · Versión 1.0 · Estructura basada en ISO/IEC/IEEE 29148:2018
+**Sistema de Gestión Hotelera (SGH)** · Versión 1.1 · Estructura basada en ISO/IEC/IEEE 29148:2018
 
 | Versión | Fecha | Descripción |
 |---|---|---|
 | 0.1 | 28/08/2026 | Análisis inicial: actores, historias de usuario, casos de uso, modelos (entrega Grupo 2) |
 | 1.0 | 21/11/2026 | Requisitos refinados con la implementación: RF/RNF numerados, reglas de negocio, trazabilidad |
+| 1.1 | 27/11/2026 | Base de datos MySQL con nombres en español, registro del voucher en pagos con tarjeta (RF-45, RN-10) |
 
 ---
 
@@ -31,12 +32,16 @@ El SGH es una aplicación web interna que cubre el ciclo completo de un huésped
 | Factura vigente | Factura en estado *Emitida* o *Pagada* (no *Anulada*). |
 | RBAC | Control de acceso basado en roles. |
 | HU / CU / RF / RNF / RN | Historia de usuario / Caso de uso / Requisito funcional / Requisito no funcional / Regla de negocio. |
+| POS | Terminal punto de venta del banco que procesa el cobro con tarjeta e imprime el voucher. |
+| Voucher | Comprobante impreso por el POS con la autorización, referencia y monto del cobro con tarjeta. |
+| PCI DSS | Estándar de seguridad de la industria de tarjetas de pago. |
 
 ### 1.4 Referencias
 - Documento de análisis “Tarea Grupo 2 — Sistema de Gestión Hotelera” (28/08/2026).
 - ISO/IEC/IEEE 29148:2018 — Requirements engineering.
 - ISO/IEC 25010:2023 — Modelo de calidad del producto.
 - OWASP Top 10 (2021).
+- PCI DSS v4.0 — Payment Card Industry Data Security Standard.
 
 ---
 
@@ -178,7 +183,7 @@ Prioridad según MoSCoW: **M** = Must (obligatorio), **S** = Should (deseable).
 | RNF-05 | Fiabilidad – integridad de datos | Cada operación de negocio se ejecuta en una transacción atómica; las filas críticas se bloquean (`SELECT … FOR UPDATE`) para evitar doble reserva o numeración duplicada. | Pruebas HU-04, HU-08 |
 | RNF-06 | Eficiencia | Las pantallas operativas deben responder en < 1 s con 100 habitaciones y 50 000 reservas (índices `idx_reserva_rango`, `idx_factura_fecha_estado`). | Prueba de carga (pendiente, ver plan) |
 | RNF-07 | Usabilidad | Interfaz en español, adaptable (Bootstrap 5), mensajes de error en lenguaje del negocio, estados con código de colores consistente. | Prueba de aceptación |
-| RNF-08 | Mantenibilidad | Separación en módulos por subdominio y capa de servicios; reglas de negocio cubiertas por pruebas automatizadas. | 70 pruebas, ver [06](06_plan_pruebas.md) |
+| RNF-08 | Mantenibilidad | Separación en módulos por subdominio y capa de servicios; reglas de negocio cubiertas por pruebas automatizadas. | 78 pruebas, ver [06](06_plan_pruebas.md) |
 | RNF-09 | Portabilidad | Configuración por variables de entorno (12-factor); motor de BD intercambiable MySQL/SQLite sin cambios de código. | Manual de instalación |
 | RNF-10 | Disponibilidad | Operación en horario 24/7 del hotel; respaldo diario de la base de datos (`mysqldump`) con retención de 30 días. | Procedimiento en [08](08_manual_instalacion.md) |
 

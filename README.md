@@ -67,7 +67,7 @@ Para usar **MySQL** consulte el [Manual de instalación](docs/08_manual_instalac
 .venv\Scripts\python manage.py test
 ```
 
-70 pruebas automatizadas, organizadas por historia de usuario (`tests/test_huXX_*.py`). Ver [Plan y reporte de pruebas](docs/06_plan_pruebas.md).
+78 pruebas automatizadas, organizadas por historia de usuario (`tests/test_huXX_*.py`). Ver [Plan y reporte de pruebas](docs/06_plan_pruebas.md).
 
 ## Estructura
 

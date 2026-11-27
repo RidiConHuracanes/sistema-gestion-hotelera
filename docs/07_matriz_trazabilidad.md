@@ -28,6 +28,6 @@ Permite seguir cada historia desde el requisito hasta el código y la prueba que
 | RNF-05 Integridad transaccional | `ATOMIC_REQUESTS`, `@transaction.atomic`, `select_for_update` | CP-23, CP-43, CP-45 |
 | RNF-06 Rendimiento | Índices `idx_reserva_rango`, `idx_factura_fecha_estado`; `select_related` | Pendiente (prueba de carga) |
 | RNF-07 Usabilidad | Plantillas Bootstrap, menú por rol, mensajes de negocio | Guion de aceptación |
-| RNF-08 Mantenibilidad | Apps por subdominio, `services.py`, 70 pruebas | CP-01 – CP-70 |
+| RNF-08 Mantenibilidad | Apps por subdominio, `services.py`, 78 pruebas | CP-01 – CP-78 |
 | RNF-09 Portabilidad | `.env`, `DB_ENGINE` | Manual de instalación |
 | RNF-10 Respaldo | Procedimiento `mysqldump` | Manual de instalación |

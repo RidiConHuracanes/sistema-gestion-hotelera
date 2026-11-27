@@ -8,3 +8,5 @@ staticfiles/
 htmlcov/
 ~$*
 database/mysql_setup_local.sql
+node_modules/
+docs/herramientas/borrador.docx

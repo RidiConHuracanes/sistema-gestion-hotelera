@@ -53,13 +53,14 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 ```
 
-### Opción B · MySQL instalado
-1. Edite la contraseña en `database/mysql_setup.sql` y ejecútelo como root:
+### Opción B · MySQL instalado (con MySQL Workbench)
+1. Copie `database/mysql_setup.sql`, cambie `cambie-esta-clave` por una contraseña segura y guárdelo como `database/mysql_setup_local.sql` (Git lo ignora).
+2. En **MySQL Workbench** conéctese como `root`, abra el archivo con **File → Open SQL Script…** y ejecútelo con el rayo (⚡). También puede hacerse por consola:
    ```powershell
-   Get-Content database\mysql_setup.sql | mysql -u root -p
+   Get-Content database\mysql_setup_local.sql | mysql -u root -p
    ```
-2. Configure `.env` como en la opción A con su contraseña.
-3. Cree las tablas:
+3. Configure `.env` como en la opción A con su contraseña.
+4. Cree las tablas:
    ```powershell
    .venv\Scripts\python manage.py migrate
    ```
