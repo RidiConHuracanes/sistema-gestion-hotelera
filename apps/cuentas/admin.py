@@ -13,5 +13,12 @@ class RolAdmin(admin.ModelAdmin):
 class UsuarioAdmin(UserAdmin):
     list_display = ("username", "nombre_completo", "rol", "is_active", "last_login")
     list_filter = ("rol", "is_active")
-    fieldsets = UserAdmin.fieldsets + (("Hotel", {"fields": ("nombre_completo", "rol")}),)
+    search_fields = ("username", "nombre_completo", "email")
+    ordering = ("username",)
+    fieldsets = (
+        (None, {"fields": ("username", "password")}),
+        ("Datos personales", {"fields": ("nombre_completo", "email", "rol")}),
+        ("Permisos", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        ("Fechas", {"fields": ("last_login", "date_joined")}),
+    )
     add_fieldsets = UserAdmin.add_fieldsets + (("Hotel", {"fields": ("nombre_completo", "email", "rol")}),)

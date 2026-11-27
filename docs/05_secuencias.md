@@ -14,12 +14,12 @@ sequenceDiagram
     U->>V: POST /login (usuario, contraseña)
     V->>F: is_valid()
     F->>A: authenticate(username, password)
-    A->>DB: SELECT usuario WHERE username=?
-    DB-->>A: fila (hash, is_active, rol_id)
-    A->>A: verificar hash PBKDF2 y is_active
+    A->>DB: SELECT usuario WHERE nombre_usuario=?
+    DB-->>A: fila (contrasena, activo, rol_id)
+    A->>A: verificar hash PBKDF2 y activo
     alt credenciales válidas
         A-->>F: usuario
-        V->>DB: UPDATE last_login · INSERT sesión
+        V->>DB: UPDATE ultimo_acceso · INSERT sesión
         V-->>U: 302 → Panel (menú según rol)
     else inválidas o inactivo
         A-->>F: None

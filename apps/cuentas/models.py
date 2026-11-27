@@ -1,7 +1,9 @@
 """Modelos de seguridad: ROL y USUARIO (HU-01, HU-12)."""
 
-from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.auth.models import AbstractUser, Group, Permission, UserManager
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Rol(models.Model):
@@ -41,9 +43,38 @@ class Usuario(AbstractUser):
     """Personal del hotel que usa el sistema.
 
     - La contraseña se almacena como hash (PBKDF2-SHA256 de Django).
-    - ``is_active`` representa el campo ``activo`` del modelo ER.
-    - ``last_login`` representa ``ultimo_acceso``.
+    - Los atributos heredados de Django conservan su nombre en Python
+      (``username``, ``is_active``…) porque el framework los usa, pero en la
+      base de datos las columnas y tablas quedan en español (``db_column``).
     """
+
+    # --- Campos heredados de Django, con columnas en español ---------------
+    username = models.CharField(
+        "nombre de usuario",
+        max_length=150,
+        unique=True,
+        validators=[UnicodeUsernameValidator()],
+        error_messages={"unique": "Ya existe un usuario con ese nombre."},
+        db_column="nombre_usuario",
+    )
+    password = models.CharField("contraseña", max_length=128, db_column="contrasena")
+    last_login = models.DateTimeField("último acceso", blank=True, null=True, db_column="ultimo_acceso")
+    email = models.EmailField("correo electrónico", blank=True, db_column="correo")
+    is_superuser = models.BooleanField("superusuario", default=False, db_column="es_superusuario")
+    is_staff = models.BooleanField("acceso al admin", default=False, db_column="es_personal_admin")
+    is_active = models.BooleanField("activo", default=True, db_column="activo")
+    date_joined = models.DateTimeField("fecha de alta", default=timezone.now, db_column="fecha_alta")
+    groups = models.ManyToManyField(
+        Group, blank=True, related_name="user_set", related_query_name="user",
+        verbose_name="grupos", db_table="usuario_grupo",
+    )
+    user_permissions = models.ManyToManyField(
+        Permission, blank=True, related_name="user_set", related_query_name="user",
+        verbose_name="permisos", db_table="usuario_permiso",
+    )
+    # No se usan: el nombre está en ``nombre_completo``.
+    first_name = None
+    last_name = None
 
     nombre_completo = models.CharField(max_length=150)
     rol = models.ForeignKey(Rol, on_delete=models.PROTECT, related_name="usuarios")

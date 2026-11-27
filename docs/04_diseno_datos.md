@@ -12,12 +12,12 @@ classDiagram
     }
     class Usuario {
       +int id
-      +string username «único»
+      +string nombre_usuario «único»
       +string nombre_completo
-      +string password «hash»
-      +string email
-      +bool is_active
-      +datetime last_login
+      +string contrasena «hash»
+      +string correo
+      +bool activo
+      +datetime ultimo_acceso
       +tiene_permiso(accion) bool
     }
     class TipoHabitacion {
@@ -117,12 +117,12 @@ erDiagram
     USUARIO {
         bigint id PK
         bigint rol_id FK
-        varchar username UK
+        varchar nombre_usuario UK
         varchar nombre_completo
-        varchar password
-        varchar email
-        bool is_active
-        datetime last_login
+        varchar contrasena
+        varchar correo
+        bool activo
+        datetime ultimo_acceso
     }
     TIPO_HABITACION {
         bigint id PK
@@ -222,13 +222,17 @@ Convenciones: `PK` llave primaria, `FK` llave foránea, `UK` único, `NN` no nul
 |---|---|---|---|
 | id | BIGINT | PK | |
 | rol_id | BIGINT | FK→ROL, NN, ON DELETE PROTECT | Exactamente un rol |
-| username | VARCHAR(150) | UK, NN | Nombre de usuario |
+| nombre_usuario | VARCHAR(150) | UK, NN | Nombre de usuario para iniciar sesión |
 | nombre_completo | VARCHAR(150) | NN | |
-| password | VARCHAR(128) | NN | Hash `pbkdf2_sha256$iter$sal$hash` |
-| email | VARCHAR(254) | | |
-| is_active | BOOL | NN | Campo `activo` del análisis |
-| last_login | DATETIME | | Campo `ultimo_acceso` del análisis |
-| is_superuser, is_staff, date_joined, first_name, last_name | — | | Heredados de Django (uso técnico) |
+| contrasena | VARCHAR(128) | NN | Hash `pbkdf2_sha256$iter$sal$hash` |
+| correo | VARCHAR(254) | | Correo electrónico |
+| activo | BOOL | NN | Baja lógica (RN-08) |
+| ultimo_acceso | DATETIME | | Último inicio de sesión |
+| es_superusuario | BOOL | NN | Cuenta técnica con todos los permisos |
+| es_personal_admin | BOOL | NN | Puede entrar al panel técnico `/admin` |
+| fecha_alta | DATETIME | NN | Fecha de creación de la cuenta |
+
+Tablas intermedias de Django: `usuario_grupo` y `usuario_permiso` (no usadas por el RBAC del sistema, que se basa en `rol`).
 
 ### TIPO_HABITACION
 | Columna | Tipo | Restricciones | Descripción |
@@ -323,7 +327,7 @@ Convenciones: `PK` llave primaria, `FK` llave foránea, `UK` único, `NN` no nul
 
 ## 4. Integridad referencial y borrado
 
-- Todas las FK de negocio usan **PROTECT**: no se puede borrar un huésped con reservas, una habitación con historial, etc. (RN-08). Las bajas son lógicas (`activa`, `activo`, `is_active`).
+- Todas las FK de negocio usan **PROTECT**: no se puede borrar un huésped con reservas, una habitación con historial, etc. (RN-08). Las bajas son lógicas (`habitacion.activa`, `tipo_habitacion.activo`, `usuario.activo`).
 - `Factura.delete()` está bloqueado en el modelo y en el panel técnico; la única salida es anular.
 
 ## 5. Normalización
@@ -337,8 +341,20 @@ El esquema está en **3FN**. Desnormalizaciones deliberadas:
 | Análisis | Implementación | Motivo |
 |---|---|---|
 | `id_rol`, `id_usuario`… | `id` | Convención del ORM; mismo significado. |
-| `USUARIO.activo`, `ultimo_acceso` | `is_active`, `last_login` | Campos estándar del modelo de usuario de Django. |
+| `USUARIO.activo`, `ultimo_acceso` | mismas columnas (`activo`, `ultimo_acceso`) | En Python se llaman `is_active` y `last_login` porque Django los requiere; en la BD se mapean con `db_column`. |
 | — | `RESERVA.codigo`, `tarifa_noche`, `total_estimado`, auditoría de cancelación | Requeridos por HU-04, HU-05, HU-10. |
 | — | `FACTURA.nit_cliente`, `nombre_cliente`, auditoría de anulación | Requeridos por HU-09 y práctica fiscal guatemalteca. |
 | — | `ESTANCIA.usuario_checkin/checkout` | No repudio (RNF-04). |
 | — | `SECUENCIA` | Correlativo seguro (RF-31). |
+
+## 7. Tablas internas del framework
+
+Además de las 11 tablas del sistema, Django crea tablas propias que **conservan su nombre en inglés** porque pertenecen al framework y renombrarlas rompería sus actualizaciones:
+
+| Tabla | Uso |
+|---|---|
+| `django_migrations` | Historial de migraciones aplicadas |
+| `django_session` | Sesiones de usuario (HU-01) |
+| `django_content_type`, `auth_permission`, `auth_group` | Catálogo de modelos y permisos técnicos del panel `/admin` |
+| `django_admin_log` | Bitácora de cambios hechos desde `/admin` |
+
