@@ -6,20 +6,20 @@
   <title>{% block title %}{{ HOTEL_NOMBRE }}{% endblock %} · SGH</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="{% static 'css/sgh.css' %}" rel="stylesheet">
+  <link href="{% static 'css/sgh.css' %}?v=amarillo-1" rel="stylesheet">
 </head>
 <body>
 {% if user.is_authenticated %}
-<nav class="navbar navbar-dark bg-sgh d-print-none sticky-top">
+<nav class="navbar bg-sgh d-print-none sticky-top">
   <div class="container-fluid">
-    <button class="btn btn-link text-white d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-label="Menú">
+    <button class="btn btn-link text-dark d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-label="Menú">
       <i class="bi bi-list fs-4"></i>
     </button>
     <a class="navbar-brand fw-semibold" href="{% url 'cuentas:panel' %}"><i class="bi bi-buildings me-1"></i>{{ HOTEL_NOMBRE }}</a>
-    <div class="d-flex align-items-center gap-3 text-white small">
+    <div class="d-flex align-items-center gap-3 text-dark small">
       <span class="d-none d-sm-inline"><i class="bi bi-person-circle me-1"></i>{{ user }} · <span class="opacity-75">{{ user.rol }}</span></span>
       <form method="post" action="{% url 'cuentas:logout' %}">{% csrf_token %}
-        <button class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right"></i> Salir</button>
+        <button class="btn btn-sm btn-outline-dark"><i class="bi bi-box-arrow-right"></i> Salir</button>
       </form>
     </div>
   </div>

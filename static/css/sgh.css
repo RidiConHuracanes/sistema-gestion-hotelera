@@ -1,19 +1,67 @@
-:root { --sgh: #1f3a5f; --sgh-claro: #e8eef6; }
-body { background: #f5f7fa; }
-.bg-sgh { background: var(--sgh); }
-.sidebar { width: 240px; min-height: calc(100vh - 56px); background: #fff; border-right: 1px solid #e3e7ec; }
-.sidebar .nav-link { color: #334; border-left: 3px solid transparent; padding: .55rem 1.1rem; }
+/* Paleta del SGH: amarillo dorado con texto oscuro (contraste AA). */
+:root {
+  --sgh: #f5b700;          /* amarillo principal */
+  --sgh-oscuro: #c99400;   /* hover / bordes */
+  --sgh-texto: #2b2300;    /* texto sobre amarillo */
+  --sgh-acento: #8a6500;   /* texto amarillo legible sobre blanco */
+  --sgh-claro: #fff6d6;    /* fondos suaves */
+
+  /* Bootstrap: el color "primary" pasa a ser el amarillo del hotel */
+  --bs-primary: var(--sgh);
+  --bs-primary-rgb: 245, 183, 0;
+  --bs-link-color: var(--sgh-acento);
+  --bs-link-color-rgb: 138, 101, 0;
+  --bs-link-hover-color: #5c4300;
+  --bs-link-hover-color-rgb: 92, 67, 0;
+  --bs-primary-text-emphasis: #5c4300;
+  --bs-primary-bg-subtle: var(--sgh-claro);
+  --bs-primary-border-subtle: #ffe28a;
+  --bs-focus-ring-color: rgba(245, 183, 0, .35);
+}
+body { background: #fffcf2; }
+
+/* Barra superior */
+.bg-sgh { background: var(--sgh); border-bottom: 3px solid var(--sgh-oscuro); }
+.bg-sgh, .bg-sgh .navbar-brand, .bg-sgh .navbar-brand:hover { color: var(--sgh-texto); }
+
+/* Botones primarios */
+.btn-primary {
+  --bs-btn-color: var(--sgh-texto); --bs-btn-bg: var(--sgh); --bs-btn-border-color: var(--sgh);
+  --bs-btn-hover-color: var(--sgh-texto); --bs-btn-hover-bg: #ffc933; --bs-btn-hover-border-color: var(--sgh-oscuro);
+  --bs-btn-active-color: var(--sgh-texto); --bs-btn-active-bg: var(--sgh-oscuro); --bs-btn-active-border-color: var(--sgh-oscuro);
+  --bs-btn-disabled-color: var(--sgh-texto); --bs-btn-disabled-bg: #ffe28a; --bs-btn-disabled-border-color: #ffe28a;
+  --bs-btn-focus-shadow-rgb: 245, 183, 0;
+  font-weight: 600;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--sgh-acento); --bs-btn-border-color: var(--sgh);
+  --bs-btn-hover-color: var(--sgh-texto); --bs-btn-hover-bg: var(--sgh); --bs-btn-hover-border-color: var(--sgh);
+  --bs-btn-active-color: var(--sgh-texto); --bs-btn-active-bg: var(--sgh-oscuro); --bs-btn-active-border-color: var(--sgh-oscuro);
+  --bs-btn-focus-shadow-rgb: 245, 183, 0;
+}
+.text-primary { color: var(--sgh-acento) !important; }
+.bg-primary { color: var(--sgh-texto) !important; }
+.badge.bg-primary, .badge.text-bg-primary { color: var(--sgh-texto) !important; background-color: var(--sgh) !important; }
+.form-control:focus, .form-select:focus { border-color: var(--sgh); box-shadow: 0 0 0 .25rem rgba(245, 183, 0, .3); }
+.form-check-input:checked { background-color: var(--sgh); border-color: var(--sgh-oscuro); }
+.pagination { --bs-pagination-color: var(--sgh-acento); --bs-pagination-active-bg: var(--sgh); --bs-pagination-active-border-color: var(--sgh); --bs-pagination-active-color: var(--sgh-texto); --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(245,183,0,.3); }
+
+/* Menú lateral */
+.sidebar { width: 240px; min-height: calc(100vh - 56px); background: #fff; border-right: 1px solid #f0e6c8; }
+.sidebar .nav-link { color: #3a3320; border-left: 3px solid transparent; padding: .55rem 1.1rem; }
 .sidebar .nav-link:hover { background: var(--sgh-claro); }
-.sidebar .nav-link.active { background: var(--sgh-claro); border-left-color: var(--sgh); color: var(--sgh); font-weight: 600; }
+.sidebar .nav-link.active { background: var(--sgh-claro); border-left-color: var(--sgh); color: var(--sgh-texto); font-weight: 600; }
+
 .contenido { min-width: 0; }
-.card { border: 1px solid #e3e7ec; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
-.kpi .valor { font-size: 1.9rem; font-weight: 700; color: var(--sgh); }
-.kpi .etiqueta { color: #6b7785; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+.card { border: 1px solid #f0e6c8; box-shadow: 0 1px 2px rgba(60,45,0,.04); }
+.kpi .valor { font-size: 1.9rem; font-weight: 700; color: var(--sgh-texto); }
+.kpi .etiqueta { color: #7a6f55; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
 .habitacion { width: 132px; }
 .habitacion .numero { font-size: 1.4rem; font-weight: 700; }
-.login-wrap { min-height: 100vh; background: linear-gradient(135deg, var(--sgh), #335c8f); }
-.table thead th { font-size: .8rem; text-transform: uppercase; color: #6b7785; letter-spacing: .02em; }
-.barra { height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+.login-wrap { min-height: 100vh; background: linear-gradient(135deg, #ffd23f, var(--sgh) 55%, #e09e00); }
+.login-wrap .text-primary, .login-wrap .bi { color: var(--sgh-acento) !important; }
+.table thead th { font-size: .8rem; text-transform: uppercase; color: #7a6f55; letter-spacing: .02em; }
+.barra { height: 8px; background: #f3ecd6; border-radius: 4px; overflow: hidden; }
 .barra > div { height: 100%; background: var(--sgh); }
 @media print {
   body { background: #fff; }

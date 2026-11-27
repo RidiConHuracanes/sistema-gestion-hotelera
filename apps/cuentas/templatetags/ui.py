@@ -38,7 +38,7 @@ def moneda(valor):
 
 ESTADO_COLOR = {
     "DISPONIBLE": "success", "OCUPADA": "danger", "LIMPIEZA": "warning", "MANTENIMIENTO": "secondary",
-    "PENDIENTE": "warning", "CONFIRMADA": "primary", "CANCELADA": "secondary", "COMPLETADA": "success",
+    "PENDIENTE": "warning", "CONFIRMADA": "info", "CANCELADA": "secondary", "COMPLETADA": "success",
     "EN_CURSO": "info", "FINALIZADA": "success",
     "EMITIDA": "warning", "PAGADA": "success", "ANULADA": "danger",
 }
