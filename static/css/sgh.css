@@ -68,3 +68,7 @@ body { background: #fffcf2; }
   .contenido { padding: 0 !important; }
   .card { border: none; box-shadow: none; }
 }
+
+/* Datos de tarjeta (voucher POS) */
+.bg-sgh-suave { background: var(--sgh-claro); }
+.voucher { background: #fffdf5; border-style: dashed !important; border-color: var(--sgh-oscuro) !important; }

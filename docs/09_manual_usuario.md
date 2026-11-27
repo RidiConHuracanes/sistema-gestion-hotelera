@@ -44,8 +44,27 @@ Vista por piso del estado de cada habitación. Use **Marcar lista** cuando limpi
 3. Deje marcado **Pago recibido** si ya cobró; si no, la factura queda *Emitida* y luego use **Registrar pago**.
 4. **Imprimir** para entregar el comprobante.
 
+### Cobro con tarjeta (voucher del POS)
+Al elegir **Tarjeta** con *Pago recibido* aparece el recuadro **Datos del voucher**. Cópielos del voucher que imprime el POS:
+
+| En el voucher | Campo en el sistema |
+|---|---|
+| Logo / banco (BAC Credomatic, Visanet…) | Banco / procesador |
+| VISA, MASTERCARD… y CREDITO / DEBITO | Marca y Tipo |
+| `************1234` | Últimos 4 dígitos → `1234` |
+| `AUTO.` | Número de autorización |
+| `REF.` | Referencia |
+| `TERMINAL ID` | Terminal (POS) |
+| `VENTA Q…` | Monto del voucher |
+| Fecha y hora | Fecha y hora del voucher |
+| `AID` y `TC` | Datos del chip (opcionales) |
+
+- El **monto** se llena solo con el total; si no coincide con lo cobrado, el sistema no emite la factura (revise el cobro).
+- **Nunca** escriba el número completo de la tarjeta ni el CVV: el sistema solo acepta los últimos 4 dígitos.
+- Si la factura quedó *Emitida*, al pulsar **Registrar pago** y elegir Tarjeta se piden los mismos datos.
+
 ### Consultar y anular
-**Facturas**: busque por número, cliente/huésped/NIT, fechas o estado. Para anular abra la factura → **Anular**, escriba el motivo y marque la confirmación. La factura no se borra; la estancia vuelve a «por facturar» para emitir la correcta.
+**Facturas**: busque por número, cliente/huésped/NIT, número de autorización o referencia del voucher, fechas o estado. Para anular abra la factura → **Anular**, escriba el motivo y marque la confirmación. La factura no se borra; la estancia vuelve a «por facturar» para emitir la correcta.
 
 ---
 

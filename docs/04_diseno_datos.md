@@ -75,6 +75,19 @@ classDiagram
       +EstadoFactura estado
       +calcular_totales()
     }
+    class PagoTarjeta {
+      +int id
+      +string procesador
+      +Marca marca
+      +Tipo tipo
+      +string ultimos_digitos «4 dígitos»
+      +string numero_autorizacion
+      +string referencia
+      +string terminal_id
+      +decimal monto
+      +datetime fecha_transaccion
+      +tarjeta_enmascarada() string
+    }
     class DetalleFactura {
       +int id
       +string concepto
@@ -91,6 +104,7 @@ classDiagram
     Estancia "1" --> "0..*" Factura : se factura en
     Usuario "1" --> "0..*" Factura : emite
     Factura "1" *-- "1..*" DetalleFactura : contiene
+    Factura "1" *-- "0..1" PagoTarjeta : se paga con
 ```
 
 > Cambio respecto al análisis: `Estancia → Factura` pasa de 0..1 a 0..\* porque una factura anulada se conserva y puede emitirse una nueva para la misma estancia. La regla «máximo una factura **vigente**» (RF-34) se garantiza en la capa de servicios.
@@ -108,6 +122,7 @@ erDiagram
     ESTANCIA ||--o{ FACTURA : "se factura en"
     USUARIO ||--o{ FACTURA : emite
     FACTURA ||--|{ DETALLE_FACTURA : contiene
+    FACTURA ||--o| PAGO_TARJETA : "se paga con"
 
     ROL {
         bigint id PK
@@ -193,6 +208,23 @@ erDiagram
         bigint anulada_por_id FK
         datetime fecha_anulacion
         varchar motivo_anulacion
+    }
+    PAGO_TARJETA {
+        bigint id PK
+        bigint factura_id FK "UK"
+        varchar procesador
+        varchar marca
+        varchar tipo
+        char ultimos_digitos
+        varchar numero_autorizacion
+        varchar referencia
+        varchar terminal_id
+        decimal monto
+        datetime fecha_transaccion
+        varchar aid
+        varchar tc
+        bigint registrado_por_id FK
+        datetime fecha_registro
     }
     DETALLE_FACTURA {
         bigint id PK
@@ -324,6 +356,28 @@ Tablas intermedias de Django: `usuario_grupo` y `usuario_permiso` (no usadas por
 | cantidad | INT UNSIGNED | NN, ≥ 1 | |
 | precio_unitario | DECIMAL(10,2) | NN, ≥ 0 | |
 | subtotal | DECIMAL(12,2) | NN | cantidad × precio |
+
+### PAGO_TARJETA
+Datos del voucher del POS cuando la factura se cobra con tarjeta (HU-08). Una factura tiene como máximo un pago con tarjeta.
+
+| Columna | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| id | BIGINT | PK | |
+| factura_id | BIGINT | FK→FACTURA, UK, NN | Factura que se pagó |
+| procesador | VARCHAR(40) | NN | Banco o procesador (BAC Credomatic, Visanet…) |
+| marca | VARCHAR(12) | NN, {VISA, MASTERCARD, AMEX, OTRA} | Franquicia de la tarjeta |
+| tipo | VARCHAR(8) | NN, {CREDITO, DEBITO} | |
+| ultimos_digitos | VARCHAR(4) | NN, exactamente 4 dígitos | Únicos dígitos que se guardan (PCI DSS) |
+| numero_autorizacion | VARCHAR(12) | NN, 4–12 alfanuméricos, índice | Campo «AUTO.» del voucher |
+| referencia | VARCHAR(20) | solo dígitos | Campo «REF.» del voucher |
+| terminal_id | VARCHAR(16) | | Campo «TERMINAL ID» del POS |
+| monto | DECIMAL(12,2) | NN, = factura.total | Monto cobrado; se valida contra el total |
+| fecha_transaccion | DATETIME | NN | Fecha y hora impresas en el voucher |
+| aid, tc | VARCHAR(32) | | Datos opcionales del chip EMV |
+| registrado_por_id | BIGINT | FK→USUARIO, NN | Cajero que registró el cobro |
+| fecha_registro | DATETIME | NN | |
+
+**Seguridad:** el sistema **nunca** almacena el número completo de la tarjeta, la fecha de vencimiento ni el CVV. Si alguien intenta escribir el número completo, el formulario lo rechaza.
 
 ## 4. Integridad referencial y borrado
 

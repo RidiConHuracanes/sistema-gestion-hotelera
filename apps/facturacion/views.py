@@ -11,8 +11,17 @@ from apps.reservas.models import Estancia
 from apps.reservas.services import calcular_resumen
 
 from . import services
-from .forms import AnularFacturaForm, BusquedaFacturaForm, CargosFormSet, EmitirFacturaForm
+from .forms import AnularFacturaForm, BusquedaFacturaForm, CargosFormSet, EmitirFacturaForm, PagoTarjetaForm
 from .models import Factura
+
+
+def _tarjeta_valida(form_tarjeta, requiere: bool):
+    """Devuelve (ok, datos). Si no se paga con tarjeta, el formulario se ignora."""
+    if not requiere:
+        return True, None
+    if form_tarjeta.is_valid():
+        return True, form_tarjeta.cleaned_data
+    return False, None
 
 
 @permiso_requerido("facturas.emitir")
@@ -32,25 +41,32 @@ def emitir(request, estancia_pk):
     huesped = estancia.reserva.huesped
     form = EmitirFacturaForm(request.POST or None, initial={"nombre_cliente": huesped.nombre_completo})
     cargos = CargosFormSet(request.POST or None, prefix="cargo")
+    resumen = calcular_resumen(estancia)
+    tarjeta = PagoTarjetaForm(request.POST or None, prefix="tarjeta", initial={"monto": resumen.total})
     if request.method == "POST" and form.is_valid() and cargos.is_valid():
-        extras = [
-            (c["concepto"], c.get("cantidad") or 1, c["precio_unitario"])
-            for c in cargos.cleaned_data if c.get("concepto")
-        ]
-        try:
-            factura = services.emitir_factura(
-                estancia, usuario=request.user, metodo_pago=form.cleaned_data["metodo_pago"],
-                nit_cliente=form.cleaned_data["nit_cliente"], nombre_cliente=form.cleaned_data["nombre_cliente"],
-                cargos_adicionales=extras, cobrar=form.cleaned_data["cobrar"],
-            )
-        except ValidationError as e:
-            for m in e.messages:
-                form.add_error(None, m)
+        con_tarjeta = form.cleaned_data["metodo_pago"] == Factura.MetodoPago.TARJETA and form.cleaned_data["cobrar"]
+        ok, datos_tarjeta = _tarjeta_valida(tarjeta, con_tarjeta)
+        if ok:
+            extras = [
+                (c["concepto"], c.get("cantidad") or 1, c["precio_unitario"])
+                for c in cargos.cleaned_data if c.get("concepto")
+            ]
+            try:
+                factura = services.emitir_factura(
+                    estancia, usuario=request.user, metodo_pago=form.cleaned_data["metodo_pago"],
+                    nit_cliente=form.cleaned_data["nit_cliente"], nombre_cliente=form.cleaned_data["nombre_cliente"],
+                    cargos_adicionales=extras, cobrar=form.cleaned_data["cobrar"], datos_tarjeta=datos_tarjeta,
+                )
+            except ValidationError as e:
+                for m in e.messages:
+                    form.add_error(None, m)
+            else:
+                messages.success(request, f"Factura {factura.numero_factura} emitida.")
+                return redirect("facturacion:detalle", factura.pk)
         else:
-            messages.success(request, f"Factura {factura.numero_factura} emitida.")
-            return redirect("facturacion:detalle", factura.pk)
+            form.add_error(None, "Revise los datos del voucher de la tarjeta.")
     return render(request, "facturacion/emitir.html", {
-        "estancia": estancia, "form": form, "cargos": cargos, "resumen": calcular_resumen(estancia),
+        "estancia": estancia, "form": form, "cargos": cargos, "resumen": resumen, "tarjeta": tarjeta,
     })
 
 
@@ -68,6 +84,8 @@ def lista(request):
                 | Q(estancia__reserva__huesped__nombres__icontains=q)
                 | Q(estancia__reserva__huesped__apellidos__icontains=q)
                 | Q(estancia__reserva__huesped__documento_identificacion__icontains=q)
+                # Caja puede ubicar una factura con los datos del voucher
+                | Q(pago_tarjeta__numero_autorizacion__iexact=q) | Q(pago_tarjeta__referencia=q)
             )
         qs = filtrar_por_fecha(qs, "fecha_emision", d["desde"], d["hasta"])
         if d["estado"]:
@@ -79,12 +97,18 @@ def lista(request):
 @permiso_requerido("facturas.ver")
 def detalle(request, pk):
     factura = get_object_or_404(
-        Factura.objects.select_related("estancia__reserva__huesped", "estancia__reserva__habitacion", "usuario", "anulada_por"),
+        Factura.objects.select_related(
+            "estancia__reserva__huesped", "estancia__reserva__habitacion", "usuario", "anulada_por",
+            "pago_tarjeta",
+        ),
         pk=pk,
     )
     return render(request, "facturacion/detalle.html", {
         "factura": factura,
+        "pago_tarjeta": getattr(factura, "pago_tarjeta", None),
         "anular_form": AnularFacturaForm(),
+        "tarjeta": PagoTarjetaForm(prefix="tarjeta", initial={"monto": factura.total}),
+        "metodos": Factura.MetodoPago.choices,
         "puede_anular": request.user.tiene_permiso("facturas.anular"),
         "puede_cobrar": request.user.tiene_permiso("facturas.emitir"),
     })
@@ -110,8 +134,15 @@ def anular(request, pk):
 @permiso_requerido("facturas.emitir")
 def registrar_pago(request, pk):
     factura = get_object_or_404(Factura, pk=pk)
+    metodo = request.POST.get("metodo_pago") or factura.metodo_pago
+    ok, datos_tarjeta = _tarjeta_valida(
+        PagoTarjetaForm(request.POST, prefix="tarjeta"), metodo == Factura.MetodoPago.TARJETA
+    )
+    if not ok:
+        messages.error(request, "Revise los datos del voucher: autorización, últimos 4 dígitos y monto son obligatorios.")
+        return redirect("facturacion:detalle", pk)
     try:
-        services.registrar_pago(factura, usuario=request.user, metodo_pago=request.POST.get("metodo_pago"))
+        services.registrar_pago(factura, usuario=request.user, metodo_pago=metodo, datos_tarjeta=datos_tarjeta)
         messages.success(request, "Pago registrado.")
     except ValidationError as e:
         messages.error(request, e.messages[0])

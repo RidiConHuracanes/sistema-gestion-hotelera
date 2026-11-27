@@ -105,7 +105,17 @@ class Command(BaseCommand):
                 checkin_real=ahora - timedelta(days=dias_atras),
                 checkout_real=ahora - timedelta(days=dias_atras - noches),
             )
-            return caja.emitir_factura(e, usuario=caj, metodo_pago=metodo)
+            if metodo != "TARJETA":
+                return caja.emitir_factura(e, usuario=caj, metodo_pago=metodo)
+            # Voucher de demostración (datos inventados, solo últimos 4 dígitos).
+            f = caja.emitir_factura(e, usuario=caj, metodo_pago=metodo, cobrar=False)
+            n = f.pk
+            return caja.registrar_pago(f, usuario=caj, datos_tarjeta={
+                "procesador": "BAC Credomatic", "marca": "VISA" if (n // 2) % 2 else "MASTERCARD",
+                "tipo": "CREDITO" if (n // 2) % 2 else "DEBITO", "ultimos_digitos": f"{4100 + n:04d}",
+                "numero_autorizacion": f"{700000 + n * 137:06d}", "referencia": f"{90000000 + n * 4711}",
+                "terminal_id": "10000001", "monto": f.total, "fecha_transaccion": e.checkout_real,
+            })
 
         estancia_pasada(huespedes[0], "101", 12, 3, "EFECTIVO")
         estancia_pasada(huespedes[1], "203", 9, 2, "TARJETA")

@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Factura
+from .models import Factura, PagoTarjeta
 
 
 class EmitirFacturaForm(forms.Form):
@@ -11,6 +11,45 @@ class EmitirFacturaForm(forms.Form):
         label="Pago recibido", required=False, initial=True,
         help_text="Desmarque si el cobro se registrará después (la factura queda Emitida).",
     )
+
+
+class PagoTarjetaForm(forms.ModelForm):
+    """Datos del voucher del POS. Solo se valida cuando el método es Tarjeta."""
+
+    # Se acepta más largo para poder explicar el error si alguien pega el número completo.
+    ultimos_digitos = forms.CharField(
+        label="Últimos 4 dígitos", max_length=30,
+        widget=forms.TextInput(attrs={"inputmode": "numeric", "maxlength": "4", "placeholder": "1234", "autocomplete": "off"}),
+    )
+
+    class Meta:
+        model = PagoTarjeta
+        fields = [
+            "procesador", "marca", "tipo", "ultimos_digitos", "numero_autorizacion",
+            "referencia", "terminal_id", "monto", "fecha_transaccion", "aid", "tc",
+        ]
+        widgets = {
+            "numero_autorizacion": forms.TextInput(attrs={"placeholder": "123456", "autocomplete": "off"}),
+            "referencia": forms.TextInput(attrs={"inputmode": "numeric", "placeholder": "12345678", "autocomplete": "off"}),
+            "terminal_id": forms.TextInput(attrs={"placeholder": "10000001", "autocomplete": "off"}),
+            "monto": forms.NumberInput(attrs={"step": "0.01", "min": "0"}),
+            "fecha_transaccion": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "aid": forms.TextInput(attrs={"placeholder": "A0000000031010", "autocomplete": "off"}),
+            "tc": forms.TextInput(attrs={"autocomplete": "off"}),
+        }
+
+    def clean_ultimos_digitos(self):
+        valor = (self.cleaned_data.get("ultimos_digitos") or "").replace(" ", "").replace("*", "")
+        if len(valor) > 4:
+            raise forms.ValidationError(
+                "Por seguridad no se guarda el número completo de la tarjeta: escriba solo los últimos 4 dígitos."
+            )
+        if not (len(valor) == 4 and valor.isdigit()):
+            raise forms.ValidationError("Escriba los últimos 4 dígitos de la tarjeta (solo números).")
+        return valor
+
+    def clean_numero_autorizacion(self):
+        return (self.cleaned_data.get("numero_autorizacion") or "").strip().upper()
 
 
 class CargoAdicionalForm(forms.Form):

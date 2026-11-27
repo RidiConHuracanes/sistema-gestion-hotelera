@@ -104,6 +104,18 @@ Verificar que cada criterio de aceptación de las historias HU-01 a HU-12 se cum
 | CP-46 | Estancia en curso | No se factura | `test_no_factura_estancia_en_curso` |
 | CP-47 | Flujo web pendientes → emitir → imprimir | Factura creada, imprimible, sale de pendientes | `test_vista_emitir_e_imprimir` |
 
+### HU-08 · Pago con tarjeta (voucher POS)
+| ID | Caso | Resultado esperado | Prueba |
+|---|---|---|---|
+| CP-71 | Tarjeta con voucher válido | Se guarda el pago; monto = total; tarjeta enmascarada | `test_tarjeta_guarda_voucher_y_monto_igual_al_total` |
+| CP-72 | Tarjeta sin voucher | Error; no se crea factura ni se consume número | `test_tarjeta_sin_voucher_no_emite_ni_consume_numero` |
+| CP-73 | Monto del voucher distinto al total | Rechazado; se revierte la emisión | `test_monto_del_voucher_distinto_al_total_se_rechaza` |
+| CP-74 | Pago en efectivo | No pide ni guarda datos de tarjeta | `test_efectivo_no_pide_ni_guarda_tarjeta` |
+| CP-75 | Escribir el número completo de la tarjeta | Rechazado: solo últimos 4 dígitos (RN-10) | `test_formulario_rechaza_numero_completo` |
+| CP-76 | Emitir con tarjeta desde la web sin voucher | Mensaje «Revise los datos del voucher»; sin factura | `test_vista_tarjeta_sin_voucher_muestra_error` |
+| CP-77 | Ver factura y buscar por autorización | `**** **** **** 1234` y autorización visibles; búsqueda la encuentra | `test_detalle_muestra_voucher_enmascarado_y_busqueda_por_autorizacion` |
+| CP-78 | Registrar pago posterior con tarjeta | Sin voucher sigue Emitida; con voucher pasa a Pagada | `test_registrar_pago_posterior_con_tarjeta` |
+
 ### HU-09 · Consultar / anular
 | ID | Caso | Resultado esperado | Prueba |
 |---|---|---|---|
@@ -169,6 +181,7 @@ Verificar que cada criterio de aceptación de las historias HU-01 a HU-12 se cum
 | Fecha | Versión | Ejecutadas | Exitosas | Fallidas | Duración |
 |---|---|---|---|---|---|
 | 21/11/2026 | 1.0 | 70 | 70 | 0 | ≈ 22 s |
+| 27/11/2026 | 1.1 (MySQL, pago con tarjeta) | 78 | 78 | 0 | ≈ 26 s |
 
 **Defectos encontrados y corregidos durante la ejecución**
 

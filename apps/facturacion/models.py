@@ -3,8 +3,9 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Secuencia(models.Model):
@@ -78,6 +79,75 @@ class Factura(models.Model):
 
     def delete(self, *args, **kwargs):
         raise models.ProtectedError("Las facturas no se eliminan; deben anularse.", {self})
+
+
+class PagoTarjeta(models.Model):
+    """Datos del voucher del POS cuando la factura se paga con tarjeta.
+
+    Seguridad (PCI DSS): nunca se guarda el número completo de la tarjeta,
+    la fecha de vencimiento ni el CVV; solo los últimos 4 dígitos, como
+    aparecen impresos en el voucher.
+    """
+
+    class Marca(models.TextChoices):
+        VISA = "VISA", "Visa"
+        MASTERCARD = "MASTERCARD", "Mastercard"
+        AMEX = "AMEX", "American Express"
+        OTRA = "OTRA", "Otra"
+
+    class Tipo(models.TextChoices):
+        CREDITO = "CREDITO", "Crédito"
+        DEBITO = "DEBITO", "Débito"
+
+    factura = models.OneToOneField(Factura, on_delete=models.CASCADE, related_name="pago_tarjeta")
+    procesador = models.CharField(
+        "banco / procesador", max_length=40, default="BAC Credomatic",
+        help_text="Quien procesó el cobro (BAC Credomatic, Visanet, etc.).",
+    )
+    marca = models.CharField(max_length=12, choices=Marca.choices, default=Marca.VISA)
+    tipo = models.CharField(max_length=8, choices=Tipo.choices, default=Tipo.CREDITO)
+    ultimos_digitos = models.CharField(
+        "últimos 4 dígitos", max_length=4,
+        validators=[RegexValidator(r"^\d{4}$", "Escriba solo los últimos 4 dígitos de la tarjeta.")],
+    )
+    numero_autorizacion = models.CharField(
+        "número de autorización", max_length=12,
+        validators=[RegexValidator(r"^[A-Za-z0-9]{4,12}$", "Autorización inválida (4 a 12 letras o números).")],
+        help_text="Campo «AUTO.» del voucher.",
+    )
+    referencia = models.CharField(
+        max_length=20, blank=True,
+        validators=[RegexValidator(r"^\d{1,20}$", "La referencia solo lleva números.")],
+        help_text="Campo «REF.» del voucher.",
+    )
+    terminal_id = models.CharField(
+        "terminal (POS)", max_length=16, blank=True,
+        validators=[RegexValidator(r"^[A-Za-z0-9]{1,16}$", "Terminal inválida.")],
+        help_text="Campo «TERMINAL ID» del voucher.",
+    )
+    monto = models.DecimalField(
+        "monto del voucher", max_digits=12, decimal_places=2,
+        help_text="Debe coincidir con el total de la factura.",
+    )
+    fecha_transaccion = models.DateTimeField("fecha y hora del voucher", default=timezone.now)
+    aid = models.CharField("AID (chip)", max_length=32, blank=True, help_text="Opcional: identificador de la aplicación EMV.")
+    tc = models.CharField("TC (chip)", max_length=32, blank=True, help_text="Opcional: certificado de la transacción EMV.")
+    registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    fecha_registro = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "pago_tarjeta"
+        db_table_comment = "Datos del voucher POS de las facturas pagadas con tarjeta, sin número completo ni CVV (HU-08)"
+        verbose_name = "pago con tarjeta"
+        verbose_name_plural = "pagos con tarjeta"
+        indexes = [models.Index(fields=["numero_autorizacion"], name="idx_pago_tarjeta_autorizacion")]
+
+    def __str__(self) -> str:
+        return f"{self.get_marca_display()} {self.get_tipo_display()} ****{self.ultimos_digitos} · Aut. {self.numero_autorizacion}"
+
+    @property
+    def tarjeta_enmascarada(self) -> str:
+        return f"**** **** **** {self.ultimos_digitos}"
 
 
 class DetalleFactura(models.Model):

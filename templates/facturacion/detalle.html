@@ -4,7 +4,7 @@
 <div class="d-flex flex-wrap gap-2 justify-content-end mb-3 d-print-none">
   <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
   {% if factura.estado == "EMITIDA" and puede_cobrar %}
-  <form method="post" action="{% url 'facturacion:pago' factura.pk %}">{% csrf_token %}<button class="btn btn-success"><i class="bi bi-cash"></i> Registrar pago</button></form>
+  <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#pago"><i class="bi bi-cash"></i> Registrar pago</button>
   {% endif %}
   {% if factura.vigente and puede_anular %}
   <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#anular"><i class="bi bi-x-octagon"></i> Anular</button>
@@ -37,8 +37,45 @@
       <tr class="fw-bold fs-5"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ factura.total|moneda }}</td></tr>
     </tfoot>
   </table>
+  {% if pago_tarjeta %}
+  <div class="voucher border rounded-3 p-3 mb-3 small">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <strong><i class="bi bi-credit-card-2-front"></i> Pago con tarjeta · {{ pago_tarjeta.procesador }}</strong>
+      <span class="badge text-bg-dark">{{ pago_tarjeta.get_marca_display|upper }} {{ pago_tarjeta.get_tipo_display|upper }}</span>
+    </div>
+    <div class="row g-2">
+      <div class="col-6 col-md-4"><div class="text-muted">Tarjeta</div><span class="font-monospace">{{ pago_tarjeta.tarjeta_enmascarada }}</span></div>
+      <div class="col-6 col-md-4"><div class="text-muted">Autorización</div><span class="font-monospace">{{ pago_tarjeta.numero_autorizacion }}</span></div>
+      <div class="col-6 col-md-4"><div class="text-muted">Referencia</div><span class="font-monospace">{{ pago_tarjeta.referencia|default:"—" }}</span></div>
+      <div class="col-6 col-md-4"><div class="text-muted">Terminal</div><span class="font-monospace">{{ pago_tarjeta.terminal_id|default:"—" }}</span></div>
+      <div class="col-6 col-md-4"><div class="text-muted">Fecha del voucher</div>{{ pago_tarjeta.fecha_transaccion|date:"d/m/Y H:i" }}</div>
+      <div class="col-6 col-md-4"><div class="text-muted">Monto cobrado</div><strong>{{ pago_tarjeta.monto|moneda }}</strong></div>
+      {% if pago_tarjeta.aid or pago_tarjeta.tc %}
+      <div class="col-12 text-muted">AID {{ pago_tarjeta.aid|default:"—" }} · TC {{ pago_tarjeta.tc|default:"—" }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
   <p class="small text-muted mb-0">Método de pago: {{ factura.get_metodo_pago_display }} · Emitida por {{ factura.usuario }}</p>
 </div></div>
+
+{% if factura.estado == "EMITIDA" and puede_cobrar %}
+<div class="modal fade" id="pago" tabindex="-1"><div class="modal-dialog modal-lg"><form class="modal-content" method="post" action="{% url 'facturacion:pago' factura.pk %}" novalidate>{% csrf_token %}
+  <div class="modal-header"><h5 class="modal-title">Registrar pago · {{ factura.numero_factura }} · {{ factura.total|moneda }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="form-label" for="pago-metodo">Método de pago</label>
+    <select class="form-select mb-3" name="metodo_pago" id="pago-metodo">
+      {% for valor, texto in metodos %}<option value="{{ valor }}"{% if valor == factura.metodo_pago %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+    </select>
+    <fieldset id="pago-tarjeta">
+      <legend class="h6"><i class="bi bi-credit-card-2-front"></i> Datos del voucher</legend>
+      <p class="small text-muted">Solo los últimos 4 dígitos; nunca el número completo ni el CVV.</p>
+      {% include "_campos.html" with form=tarjeta col="col-md-4" %}
+    </fieldset>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button><button class="btn btn-success">Registrar pago</button></div>
+</form></div></div>
+{% endif %}
 
 <div class="modal fade" id="anular" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'facturacion:anular' factura.pk %}">{% csrf_token %}
   <div class="modal-header"><h5 class="modal-title">Anular factura {{ factura.numero_factura }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
@@ -48,4 +85,16 @@
   </div>
   <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button><button class="btn btn-danger">Anular factura</button></div>
 </form></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const metodo = document.getElementById("pago-metodo");
+  if (!metodo) return;
+  const caja = document.getElementById("pago-tarjeta");
+  const actualizar = () => { caja.hidden = metodo.value !== "TARJETA"; };
+  metodo.addEventListener("change", actualizar);
+  actualizar();
+})();
+</script>
 {% endblock %}

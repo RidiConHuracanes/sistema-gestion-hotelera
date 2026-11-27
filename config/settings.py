@@ -116,6 +116,8 @@ else:
             "ATOMIC_REQUESTS": True,
         }
     }
+    # Los comentarios de tablas (db_table_comment) solo existen en MySQL.
+    SILENCED_SYSTEM_CHECKS = ["models.W046"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

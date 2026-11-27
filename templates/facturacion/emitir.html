@@ -7,6 +7,11 @@
   <p class="text-muted">{{ r.huesped.nombre_completo }} · Reserva {{ r.codigo }} · Hab. {{ r.habitacion.numero }} · {{ resumen.noches }} noche(s) × {{ resumen.tarifa_noche|moneda }}</p>
   <form method="post" novalidate>{% csrf_token %}
     {% include "_campos.html" %}
+    <fieldset id="datos-tarjeta" class="border rounded-3 p-3 mt-4 bg-sgh-suave">
+      <legend class="h6 float-none w-auto px-2 mb-0"><i class="bi bi-credit-card-2-front"></i> Datos del voucher de la tarjeta</legend>
+      <p class="small text-muted mb-3">Copie los datos del voucher que imprime el POS. <strong>Por seguridad solo se guardan los últimos 4 dígitos</strong>; nunca escriba el número completo ni el CVV.</p>
+      {% include "_campos.html" with form=tarjeta col="col-md-4" %}
+    </fieldset>
     <h2 class="h6 mt-4">Cargos adicionales <small class="text-muted">(opcional: consumos, lavandería, etc.)</small></h2>
     {{ cargos.management_form }}
     <table class="table table-sm align-middle">
@@ -22,4 +27,39 @@
   </form>
 </div></div>
 {% endwith %}
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  // Muestra los datos del voucher solo si se cobra con tarjeta y sugiere el monto total.
+  const metodo = document.getElementById("id_metodo_pago");
+  const cobrar = document.getElementById("id_cobrar");
+  const caja = document.getElementById("datos-tarjeta");
+  const monto = document.getElementById("id_tarjeta-monto");
+  const subtotalHospedaje = {{ resumen.subtotal|stringformat:"s" }};
+  const tasa = {{ resumen.subtotal|stringformat:"s" }} > 0 ? {{ resumen.impuesto|stringformat:"s" }} / {{ resumen.subtotal|stringformat:"s" }} : 0;
+  let montoEditado = monto.value && Number(monto.value).toFixed(2) !== ({{ resumen.total|stringformat:"s" }}).toFixed(2);
+  monto.addEventListener("input", () => { montoEditado = true; });
+
+  function totalConCargos() {
+    let sub = subtotalHospedaje;
+    for (let i = 0; ; i++) {
+      const p = document.getElementById(`id_cargo-${i}-precio_unitario`);
+      if (!p) break;
+      const c = document.getElementById(`id_cargo-${i}-cantidad`);
+      const concepto = document.getElementById(`id_cargo-${i}-concepto`);
+      if (concepto.value.trim() && p.value) sub += Number(p.value) * (Number(c.value) || 1);
+    }
+    const iva = Math.round(sub * tasa * 100) / 100;
+    return (sub + iva).toFixed(2);
+  }
+  function actualizar() {
+    caja.hidden = !(metodo.value === "TARJETA" && cobrar.checked);
+    if (!montoEditado) monto.value = totalConCargos();
+  }
+  [metodo, cobrar].forEach(el => el.addEventListener("change", actualizar));
+  document.querySelectorAll("[id^=id_cargo-]").forEach(el => el.addEventListener("input", actualizar));
+  actualizar();
+})();
+</script>
 {% endblock %}

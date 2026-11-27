@@ -132,6 +132,7 @@ Prioridad según MoSCoW: **M** = Must (obligatorio), **S** = Should (deseable).
 | RF-33 | Se elige el método de pago: efectivo, tarjeta o transferencia; la factura queda *Pagada* o *Emitida* (cobro posterior). | HU-08 | M |
 | RF-34 | Una estancia no puede tener más de una factura vigente. | HU-08 | M |
 | RF-35 | La factura se puede imprimir desde el navegador con formato de comprobante. | HU-08 | M |
+| RF-45 | Al cobrar con tarjeta, caja registra los datos del voucher del POS (procesador, marca, tipo, últimos 4 dígitos, autorización, referencia, terminal, monto y fecha); el monto debe coincidir con el total y la factura se puede buscar por autorización o referencia. | HU-08 | M |
 | RF-36 | Caja y administración deben poder buscar facturas por número, huésped/cliente/NIT y rango de fechas, y filtrarlas por estado. | HU-09 | M |
 | RF-37 | Anular una factura requiere motivo y confirmación explícita, y registra usuario y fecha; la factura nunca se elimina. | HU-09 | M |
 
@@ -162,6 +163,7 @@ Prioridad según MoSCoW: **M** = Must (obligatorio), **S** = Should (deseable).
 | RN-07 | Transiciones válidas de una habitación: Disponible→{Ocupada, Limpieza, Mantenimiento}; Ocupada→Limpieza; Limpieza→{Disponible, Mantenimiento}; Mantenimiento→{Disponible, Limpieza}. *Ocupada* solo se alcanza mediante check-in. |
 | RN-08 | Los registros con valor contable o de auditoría (reservas, estancias, facturas) no se eliminan: cambian de estado. |
 | RN-09 | Los reportes de ingresos excluyen facturas anuladas. |
+| RN-10 | De una tarjeta solo se almacenan los últimos 4 dígitos; nunca el número completo, la fecha de vencimiento ni el CVV (PCI DSS). |
 
 ---
 

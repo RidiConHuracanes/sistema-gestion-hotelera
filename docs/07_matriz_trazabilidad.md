@@ -11,7 +11,7 @@ Permite seguir cada historia desde el requisito hasta el código y la prueba que
 | HU-05 Modificar / cancelar | Media | CU-05 | RF-21, RF-22 | RN-04, RN-08 | `reservas/services.py::modificar_reserva, cancelar_reserva, confirmar_reserva` | CP-27 – CP-31 | ✅ |
 | HU-06 Check-in | Alta | CU-06 | RF-23 – RF-25 | RN-07 | `reservas/services.py::registrar_checkin` | CP-32 – CP-37 | ✅ |
 | HU-07 Check-out | Alta | CU-07 | RF-26 – RF-29 | RN-05 – RN-07 | `reservas/services.py::registrar_checkout, calcular_resumen`, `habitaciones/views.py::cambiar_estado` | CP-38 – CP-41, CP-57 | ✅ |
-| HU-08 Emitir factura | Alta | CU-08 | RF-30 – RF-35 | RN-06 | `facturacion/services.py::emitir_factura`, `facturacion/models.py::Secuencia` | CP-42 – CP-47 | ✅ |
+| HU-08 Emitir factura | Alta | CU-08 | RF-30 – RF-35, RF-45 | RN-06, RN-10 | `facturacion/services.py::emitir_factura`, `facturacion/models.py::Secuencia`, `facturacion/models.py::PagoTarjeta` | CP-42 – CP-47, CP-71 – CP-78 | ✅ |
 | HU-09 Consultar / anular factura | Media | CU-09 | RF-36, RF-37 | RN-08, RN-09 | `facturacion/views.py::lista`, `facturacion/services.py::anular_factura` | CP-48 – CP-51 | ✅ |
 | HU-10 Habitaciones y tarifas | Alta | CU-10 | RF-38 – RF-40 | RN-04, RN-07 | `habitaciones/models.py`, `habitaciones/views.py`, `reservas/models.py::Reserva.tarifa_noche` | CP-31, CP-52 – CP-57 | ✅ |
 | HU-11 Reportes | Alta | CU-11 | RF-41 – RF-44 | RN-09 | `reportes/services.py`, `reportes/views.py` | CP-58 – CP-61 | ✅ |
