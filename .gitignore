@@ -7,3 +7,4 @@ staticfiles/
 .coverage
 htmlcov/
 ~$*
+database/mysql_setup_local.sql
