@@ -10,7 +10,7 @@ Aplicación web para la operación diaria de un hotel: huéspedes, disponibilida
 | René Alejandro Osorio Natareno | 000130276 |
 | Juan David Olayo García | 000126902 |
 | José Alejandro López Cobo | 000110691 |
-| Josúe David López Recinos | — |
+| Josué David López Recinos | 000151657 |
 
 ---
 

@@ -206,40 +206,41 @@ function capitulo(mdFile, cuerpo) {
   }
 }
 
-// ---------- portada ----------
+// ---------- portada (formato de carátula UPANA) ----------
 function portada() {
-  const p = (text, o = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: o.after ?? 120, before: o.before ?? 0 },
-    children: [new TextRun({ text, font: FUENTE, size: o.size || 24, bold: o.bold, color: o.color || C.texto, allCaps: o.caps })] });
-  const linea = new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 200 },
-    border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: C.acento, space: 1 } }, children: [] });
+  const TNR = "Times New Roman";
+  const p = (text, o = {}) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: o.after ?? 0, before: o.before ?? 0, line: 360 },
+    children: text ? [new TextRun({ text, font: TNR, size: 24, bold: o.bold, color: "000000" })] : [] });
   const integrantes = [
-    ["René Alejandro Osorio Natareno", "000130276"],
-    ["Juan David Olayo García", "000126902"],
     ["José Alejandro López Cobo", "000110691"],
-    ["Josúe David López Recinos", "—"],
+    ["Josué David López Recinos", "000151657"],
+    ["Juan David Olayo García", "000126902"],
+    ["René Alejandro Osorio Natareno", "000130276"],
   ];
-  const borde = { style: BorderStyle.SINGLE, size: 4, color: C.borde };
-  const b = { top: borde, bottom: borde, left: borde, right: borde };
-  const cel = (t, w, cab) => new TableCell({ width: { size: w, type: WidthType.DXA }, borders: b,
-    shading: cab ? { type: ShadingType.CLEAR, fill: C.cabecera, color: "auto" } : undefined,
-    margins: { top: 60, bottom: 60, left: 120, right: 120 },
-    children: [new Paragraph({ alignment: AlignmentType.LEFT, children: [new TextRun({ text: t, size: 22, bold: cab, color: cab ? C.titulo : C.texto })] })] });
-  const tablaInt = new Table({ width: { size: 6400, type: WidthType.DXA }, columnWidths: [4600, 1800], alignment: AlignmentType.CENTER,
-    rows: [new TableRow({ children: [cel("Integrante", 4600, true), cel("Carné", 1800, true)] }),
-      ...integrantes.map(([n, c]) => new TableRow({ children: [cel(n, 4600), cel(c, 1800)] }))] });
+  const sin = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+  const b = { top: sin, bottom: sin, left: sin, right: sin };
+  const cel = (t, w, cab, der) => new TableCell({ width: { size: w, type: WidthType.DXA }, borders: b,
+    margins: { top: 20, bottom: 20, left: 80, right: 80 },
+    children: [new Paragraph({ alignment: der ? AlignmentType.RIGHT : AlignmentType.LEFT,
+      children: [new TextRun({ text: t, font: TNR, size: 24, bold: cab, color: "000000" })] })] });
+  const tablaInt = new Table({ width: { size: 5800, type: WidthType.DXA }, columnWidths: [4200, 1600], alignment: AlignmentType.CENTER,
+    borders: { top: sin, bottom: sin, left: sin, right: sin, insideHorizontal: sin, insideVertical: sin },
+    rows: [new TableRow({ children: [cel("Integrantes", 4200, true), cel("Carné", 1600, true, true)] }),
+      ...integrantes.map(([n, c]) => new TableRow({ children: [cel(n, 4200), cel(c, 1600, false, true)] }))] });
+  const logo = new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 240 },
+    children: [new ImageRun({ type: "jpg", data: fs.readFileSync(path.join(docsDir, "img", "logo_upana.jpg")),
+      transformation: { width: 231, height: 231 }, altText: { title: "Logo UPANA", description: "Logotipo de la Universidad Panamericana", name: "logo" } })] });
   return [
-    p("Universidad Panamericana de Guatemala", { size: 32, bold: true, color: C.titulo, before: 600 }),
-    p("Facultad de Ingeniería en Sistemas y Ciencias Aplicadas", { size: 24 }),
-    p("Curso: Ingeniería en Software", { size: 24, after: 60 }),
-    linea,
-    p("Sistema de Gestión Hotelera (SGH)", { size: 48, bold: true, color: C.titulo, before: 600, after: 120 }),
-    p("Documentación de Ingeniería de Software", { size: 30, color: C.acento, after: 80 }),
-    p("Requisitos · Casos de uso · Arquitectura · Datos · Pruebas · Manuales", { size: 22, color: C.gris, after: 900 }),
-    p("Catedrático: Mateo Juan Gaspar", { size: 24, after: 300 }),
-    p("Grupo 2", { size: 26, bold: true, color: C.titulo, after: 160 }),
+    p("Universidad Panamericana de Guatemala"),
+    p("Ingeniería en Sistemas y Ciencias Aplicadas"),
+    logo,
+    p("Ingeniería en Software"),
+    p("Mateo Juan Gaspar", { after: 1100 }),
+    p("Proyecto: Sistema de Gestión Hotelera (SGH)"),
+    p(`Documentación de Ingeniería de Software · Versión ${version}`, { after: 480 }),
+    p("Grupo 2", { bold: true, after: 120 }),
     tablaInt,
-    p(`Versión ${version}`, { size: 22, color: C.gris, before: 900, after: 60 }),
-    p(`Guatemala, ${fecha}`, { size: 22, color: C.gris }),
+    p("Guatemala, Guatemala, 27 de noviembre del 2026", { before: 1100 }),
   ];
 }
 
